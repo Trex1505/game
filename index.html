@@ -105,12 +105,6 @@ function spawnObstacle() {
     let scale=0.40+Math.random()*0.35;
     let w=Math.round(DIM.rock.w*scale), h=Math.round(DIM.rock.h*scale);
     obstacles.push({type:"rock", x:W+20, y:GROUND-h, w, h});
-    // double batu dempet - jadi satu rintangan lebar, bisa dilompat sekali
-    if(score>800 && Math.random()<0.25) {
-      let scale2=0.38+Math.random()*0.28;
-      let w2=Math.round(DIM.rock.w*scale2), h2=Math.round(DIM.rock.h*scale2);
-      obstacles.push({type:"rock", x:W+20+w+4+Math.random()*6, y:GROUND-h2, w:w2, h:h2});
-    }
   } else {
     let yOff=72+Math.random()*30;
     obstacles.push({type:"bird", x:W+20, y:GROUND-CHAR_H-yOff, w:DIM.bird.w, h:DIM.bird.h});
