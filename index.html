@@ -125,6 +125,7 @@ function resetGame() {
   bucketCollected=false;
   overlayMode="result";
   state="playing";
+  lastTime=0;
   document.getElementById("overlay").classList.add("hidden");
   spawnCloud(); spawnCloud();
   requestAnimationFrame(loop);
@@ -280,34 +281,39 @@ function draw() {
     ctx.drawImage(imgs.bouquet,213,4,18,22);
 }
 
-function loop() {
+let lastTime=0;
+function loop(ts) {
   if(state!=="playing") return;
+  // Delta time: clamp max 50ms agar tidak loncat jauh kalau tab blur
+  const dt = lastTime ? Math.min((ts-lastTime)/16.667, 3) : 1;
+  lastTime = ts;
+
   frame++; score++;
   if(score>hi) hi=score;
-  speed=4+Math.min(score/1200,2.5); // naik pelan dari 4 sampai maks 6.5
-  // Scroll background sama dengan kecepatan obstacle agar dunia terasa bergerak bersama
-  bgScrollX += speed;
+  speed=4+Math.min(score/1200,2.5);
+  const dx = speed * dt;
 
-  // Bunga muncul tepat saat progress 100%
+  bgScrollX += dx;
+
   if(score===WIN_SCORE) { showFinish=true; finishX=W+300; }
-  // Finishx bergerak ke kiri, berhenti di depan karakter agar mudah diambil
-  if(showFinish && finishX > CHAR_X+40) finishX-=speed;  // berhenti tepat di depan karakter
+  if(showFinish && finishX > CHAR_X+40) finishX -= dx;
 
-  by.vy+=GRAVITY; by.y+=by.vy;
+  by.vy += GRAVITY * dt;
+  by.y  += by.vy  * dt;
   if(by.y>=GROUND-CHAR_H+3) { by.y=GROUND-CHAR_H+3; by.vy=0; by.jumping=false; }
 
   cloudTimer++;
   if(cloudTimer>95) { cloudTimer=0; }
-  clouds.forEach(c=>c.x-=speed*0.22);
+  clouds.forEach(c=>c.x -= speed*0.22*dt);
   clouds=clouds.filter(c=>c.x>-200);
 
-  let obstStop = score >= WIN_SCORE-600;  // beri ruang lebih sebelum finish
+  let obstStop = score >= WIN_SCORE-600;
   obstTimer++;
   if(obstTimer>obstInterval && !obstStop) {
     spawnObstacle(); obstTimer=0;
     obstInterval=Math.max(38,80-Math.floor(score/200)*2)+Math.random()*40;
   }
-  obstacles.forEach(o=>o.x-=speed);
+  obstacles.forEach(o=>o.x -= dx);
   obstacles=obstacles.filter(o=>o.x>-160);
 
   let cs=getCurState(), cw=DIM[cs]?DIM[cs].w:DIM.stand.w;
@@ -321,13 +327,11 @@ function loop() {
     }
   }
 
-  // Cek ambil bucket bunga - trigger saat finishX sudah sangat dekat karakter
   if(showFinish && !bucketCollected) {
     let bucketCenterX = finishX - 26 + (DIM.bouquet.w/2);
     let charCenterX   = by.x + cw/2;
     if(Math.abs(bucketCenterX - charCenterX) < 80) {
       bucketCollected=true;
-      // Posisikan karakter tepat di garis finish, berdiri
       by.x = finishX - cw - 10;
       by.y = GROUND - CHAR_H + 3;
       by.vy = 0; by.jumping = false;
