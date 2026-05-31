@@ -290,7 +290,7 @@ function loop() {
   if(state!=="playing") return;
   frame++; score++;
   if(score>hi) hi=score;
-  speed=4+Math.min(score/400,9);
+  speed=4+Math.min(score/1200,2.5); // naik pelan dari 4 sampai maks 6.5
   // Scroll background sama dengan kecepatan obstacle agar dunia terasa bergerak bersama
   bgScrollX += speed;
 
